@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodFleet - Your Craving, Delivered!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .restaurant-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .restaurant-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        .modal-active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-active .modal-bg {
+            opacity: 1;
+        }
+        .payment-option-selected {
+            background-color: #fef2f2;
+            border-color: #f87171;
+        }
+        .delivery-option-selected {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800" id="home">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-red-500">
+                <i class="fas fa-shipping-fast mr-2"></i>FoodFleet
+            </a>
+            <div class="flex items-center space-x-6">
+                <a href="#home" class="text-gray-600 hover:text-red-500 transition duration-300">Home</a>
+                <a href="#restaurants-section" class="text-gray-600 hover:text-red-500 transition duration-300">Restaurants</a>
+                <button id="cart-button" class="relative text-gray-600 hover:text-red-500 transition duration-300">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <div id="auth-container">
+                    <button id="login-btn" class="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition duration-300">Login</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-white h-[50vh] flex items-center justify-center">
+        <div class="text-center">
+            <h1 class="text-5xl font-bold mb-4">Craving something delicious?</h1>
+            <p class="text-xl mb-8">Find the best restaurants and dishes near you.</p>
+            <div class="mt-4 w-full max-w-2xl mx-auto bg-white rounded-full p-2 flex shadow-lg">
+                <input id="search-input" type="text" placeholder="Search for restaurants or dishes..." class="w-full text-gray-700 px-4 py-2 rounded-full focus:outline-none">
+                <button id="search-button" class="bg-red-500 text-white px-8 py-2 rounded-full hover:bg-red-600 transition duration-300 font-semibold">Search</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="restaurants-section" class="container mx-auto px-6 py-12">
+        <h2 class="text-3xl font-bold mb-8 text-center">Featured Restaurants in Hyderabad</h2>
+        <div id="restaurant-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Restaurant cards will be injected here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Restaurant Menu Modal -->
+    <div id="menu-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 opacity-0 pointer-events-none modal">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden modal-content transform -translate-y-10">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h3 id="menu-restaurant-name" class="text-2xl font-bold">Restaurant Menu</h3>
+                <button id="close-menu-modal" class="text-gray-500 text-2xl hover:text-gray-800">&times;</button>
+            </div>
+            <div id="menu-items" class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+                <!-- Menu items will be injected here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 opacity-0 pointer-events-none modal">
+        <div class="bg-gray-50 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col modal-content transform -translate-y-10">
+            <div class="p-5 border-b flex justify-between items-center bg-white rounded-t-lg">
+                <h3 class="text-2xl font-bold"><i class="fas fa-shopping-cart mr-3 text-red-500"></i>Your Order Summary</h3>
+                <button id="close-cart-modal" class="text-gray-500 text-2xl hover:text-gray-800">&times;</button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-6 flex flex-col lg:flex-row gap-8">
+                <!-- Left Side: Items & Delivery -->
+                <div class="w-full lg:w-3/5">
+                    <!-- Cart Items -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-4">Items in Cart</h4>
+                        <div id="cart-items" class="space-y-4 max-h-60 overflow-y-auto pr-2">
+                             <!-- Cart items will be injected here -->
+                             <p id="empty-cart-message" class="text-gray-500">Your cart is empty.</p>
+                        </div>
+                    </div>
+                    <!-- Delivery Options -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm mt-6">
+                        <h4 class="font-bold text-lg mb-4">Delivery Options</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="delivery-option border-2 rounded-lg p-3 text-center cursor-pointer transition" data-type="standard">
+                                <i class="fas fa-box text-blue-500 text-2xl mb-2"></i>
+                                <p class="font-semibold">Standard</p>
+                                <p class="text-sm text-gray-500">30-45 min</p>
+                            </div>
+                            <div class="delivery-option border-2 rounded-lg p-3 text-center cursor-pointer transition delivery-option-selected" data-type="express">
+                                <i class="fas fa-rocket text-purple-500 text-2xl mb-2"></i>
+                                <p class="font-semibold">Express</p>
+                                <p class="text-sm text-gray-500">15-25 min</p>
+                            </div>
+                            <div class="delivery-option border-2 rounded-lg p-3 text-center cursor-pointer transition" data-type="coupon">
+                                <i class="fas fa-tag text-green-500 text-2xl mb-2"></i>
+                                <p class="font-semibold">Coupon</p>
+                                <p class="text-sm text-gray-500">Free delivery</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right Side: Payment -->
+                <div class="w-full lg:w-2/5">
+                    <div class="bg-white p-4 rounded-lg shadow-sm h-full flex flex-col">
+                        <h4 class="font-bold text-lg mb-4">Payment Method</h4>
+                        <!-- Payment Options -->
+                        <div class="flex border border-gray-200 rounded-lg overflow-hidden mb-4">
+                            <button class="payment-option flex-1 p-3 text-sm font-semibold text-center border-r" data-method="card">
+                                <i class="fas fa-credit-card mr-1"></i> Card
+                            </button>
+                            <button class="payment-option flex-1 p-3 text-sm font-semibold text-center border-r" data-method="upi">
+                                <i class="fab fa-google-pay mr-1"></i> UPI
+                            </button>
+                            <button class="payment-option flex-1 p-3 text-sm font-semibold text-center" data-method="cash">
+                                <i class="fas fa-money-bill-wave mr-1"></i> Cash
+                            </button>
+                        </div>
+                        <!-- Payment Forms -->
+                        <div id="payment-forms" class="flex-grow">
+                            <!-- Card Form -->
+                            <div id="card-form" class="hidden space-y-3 fade-in">
+                                <div>
+                                    <label class="text-sm font-medium">Card Number</label>
+                                    <input type="text" placeholder="**** **** **** ****" class="w-full p-2 border rounded-md mt-1">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium">Name on Card</label>
+                                    <input type="text" placeholder="John Doe" class="w-full p-2 border rounded-md mt-1">
+                                </div>
+                                <div class="flex space-x-3">
+                                    <div class="flex-1">
+                                        <label class="text-sm font-medium">Expiry</label>
+                                        <input type="text" placeholder="MM/YY" class="w-full p-2 border rounded-md mt-1">
+                                    </div>
+                                    <div class="flex-1">
+                                        <label class="text-sm font-medium">CVV</label>
+                                        <input type="text" placeholder="***" class="w-full p-2 border rounded-md mt-1">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- UPI Form -->
+                            <div id="upi-form" class="hidden space-y-4 fade-in">
+                                <p class="text-sm font-medium">Pay through UPI ID or App</p>
+                                <div>
+                                    <input type="text" placeholder="yourname@bank" class="w-full p-2 border rounded-md">
+                                </div>
+                                <div class="text-center text-gray-400 text-sm">OR</div>
+                                <div class="flex justify-around">
+                                     <button class="text-4xl text-blue-600"><i class="fab fa-google-pay"></i></button>
+                                     <button class="text-4xl text-purple-600"><i class="fab fa-amazon-pay"></i></button>
+                                     <button class="text-4xl text-blue-500"><i class="fab fa-paypal"></i></button>
+                                </div>
+                            </div>
+                            <!-- Cash Message -->
+                             <div id="cash-form" class="hidden fade-in">
+                                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-md" role="alert">
+                                    <p class="font-bold">Pay with Cash</p>
+                                    <p>Please keep exact change ready for the delivery agent.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Order Summary -->
+                        <div class="mt-auto pt-4 border-t">
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between"><span>Subtotal</span><span id="cart-subtotal">₹0.00</span></div>
+                                <div class="flex justify-between"><span>Delivery Fee</span><span id="cart-delivery">₹20.00</span></div>
+                                <div class="flex justify-between"><span>Taxes & Charges</span><span id="cart-taxes">₹0.00</span></div>
+                                <div class="flex justify-between font-bold text-lg"><span >To Pay</span><span id="cart-total">₹20.00</span></div>
+                            </div>
+                            <button id="place-order-btn" class="w-full bg-red-500 text-white font-bold py-3 mt-4 rounded-lg hover:bg-red-600 transition duration-300 disabled:bg-gray-400">Place Order</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Sign Up Modal -->
+    <div id="auth-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 opacity-0 pointer-events-none modal">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md modal-content transform -translate-y-10">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h3 id="auth-title" class="text-2xl font-bold">Login</h3>
+                <button id="close-auth-modal" class="text-gray-500 text-2xl hover:text-gray-800">&times;</button>
+            </div>
+            <div class="p-8">
+                <!-- Login Form -->
+                <form id="login-form">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="login-email" class="text-sm font-medium">Email Address</label>
+                            <input id="login-email" type="email" required class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="login-password" class="text-sm font-medium">Password</label>
+                            <input id="login-password" type="password" required class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-red-500 text-white font-bold py-3 mt-6 rounded-lg hover:bg-red-600 transition duration-300">Login</button>
+                    <p class="text-center text-sm mt-4">
+                        Don't have an account? <a href="#" id="show-signup" class="text-red-500 font-semibold">Create one</a>
+                    </p>
+                </form>
+                <!-- Signup Form -->
+                <form id="signup-form" class="hidden">
+                     <div class="space-y-4">
+                        <div>
+                            <label for="signup-email" class="text-sm font-medium">Email Address</label>
+                            <input id="signup-email" type="email" required class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="signup-password" class="text-sm font-medium">Password</label>
+                            <input id="signup-password" type="password" required class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                         <div>
+                            <label for="signup-confirm-password" class="text-sm font-medium">Confirm Password</label>
+                            <input id="signup-confirm-password" type="password" required class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                    </div>
+                    <div id="signup-error" class="text-red-500 text-sm mt-2 text-center hidden"></div>
+                    <button type="submit" class="w-full bg-red-500 text-white font-bold py-3 mt-6 rounded-lg hover:bg-red-600 transition duration-300">Create Account</button>
+                    <p class="text-center text-sm mt-4">
+                        Already have an account? <a href="#" id="show-login" class="text-red-500 font-semibold">Login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Confirmation Toast -->
+    <div id="toast" class="fixed bottom-10 right-10 bg-green-500 text-white px-6 py-3 rounded-lg shadow-xl opacity-0 translate-y-5 transition-all duration-500">
+        <i class="fas fa-check-circle mr-2"></i> Order Placed Successfully!
+    </div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- MOCK DATA ---
+        const restaurants = [
+            { 
+                id: 1, name: "Paradise Biryani", cuisine: "Hyderabadi, Biryani", rating: 4.5, image: "https://tse2.mm.bing.net/th/id/OIP.I3DS67Zdv-28NWBokk2BmAHaE8?rs=1&pid=ImgDetMain&o=7&rm=3", 
+                menu: [
+                    { id: 101, name: "Royal Chicken Biryani", price: 320, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/xmdpcb2adeclonecaq47" }, 
+                    { id: 102, name: "Nizami Mutton Biryani", price: 410, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/zggqzdxq0y5fzrfok33m" },
+                    { id: 103, name: "Special Veg Biryani", price: 280, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/o12s2i9pxo4hbfmridgt" },
+                    { id: 104, name: "Egg Biryani", price: 290, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/pxqprl1dcpxikwne6ag5" },
+                    { id: 105, name: "Chicken Tikka Kebab", price: 350, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/sgd9j6dve3jjtgjtxwfd" },
+                    { id: 106, name: "Mutton Seekh Kebab", price: 380, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/n5k2ncehnb2ef6f9e5o7" },
+                    { id: 107, name: "Mirchi ka Salan", price: 110, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/mmno2fagxndsto4ssqcv" },
+                    { id: 108, name: "Qubani ka Meetha", price: 150, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ubqmy22iodb1o1a7fls9" },
+                    { id: 109, name: "Double ka Meetha", price: 140, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/o75w3ige7vvsl8xvu2ga" },
+                    { id: 110, name: "Irani Chai", price: 40, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/eohzsd51a2nns8ldh1y4" }
+                ] 
+            },
+            { 
+                id: 2, name: "Hotel Shadab", cuisine: "Hyderabadi, Mughlai", rating: 4.6, image: "https://live.staticflickr.com/5305/5626881006_41e60cc626.jpg", 
+                menu: [
+                    { id: 201, name: "Shadab Special Mutton Biryani", price: 420, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ypz9oaddavlsj1k3f3rn" },
+                    { id: 202, name: "Chicken Biryani", price: 330, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/qf2fmyladob1qrliddkb" },
+                    { id: 203, name: "Mutton Haleem (Seasonal)", price: 250, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/1d5334a02375e2c72635a1f681532c1c" },
+                    { id: 204, name: "Lukhmi (3 Pcs)", price: 120, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/jxkbnj2z5yl3b3p34bbx" },
+                    { id: 205, name: "Nihari", price: 300, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ayfev0ep3ld2khtso6z3" },
+                    { id: 206, name: "Tandoori Chicken", price: 480, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/gq0yjc7yk2y2blofwzrx" },
+                    { id: 207, name: "Pathar ka Gosht", price: 390, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/jsh15edb34vtfqxhsxiw" },
+                    { id: 208, name: "Sheermal", price: 60, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/gkvwihvj3uob68s5jy3h" },
+                    { id: 209, name: "Phirni", price: 100, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/y20za8fylf6ifdnebn2i" },
+                    { id: 210, name: "Kheer", price: 110, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/wjk62tuo99nui3bvynsb" }
+                ] 
+            },
+            { 
+                id: 3, name: "Bawarchi", cuisine: "Hyderabadi, Indian", rating: 4.4, image: "https://image.wedmegood.com/resized/1000X/uploads/member/934206/1576849403_01.jpg", 
+                menu: [
+                    { id: 301, name: "RTC X Roads Chicken Biryani", price: 310, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/tbpesp4s2w42tnkbg1sf" },
+                    { id: 302, name: "Mutton Biryani", price: 400, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/xmwkfw0v5yiey2nn411x" },
+                    { id: 303, name: "Veg Biryani", price: 270, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/lg8vmrpvsoxacctcmf4p" },
+                    { id: 304, name: "Chicken 65", price: 300, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ryh44zwyisvtnpfy42jo" },
+                    { id: 305, name: "Apollo Fish", price: 360, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/tltczs3goaoxtoqv5pko" },
+                    { id: 306, name: "Kadhai Paneer", price: 290, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/apvj6a89vpa2xfmjjhkn" },
+                    { id: 307, name: "Butter Naan", price: 55, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ovd9ep5xxwsb2hfuoe1g" },
+                    { id: 308, name: "Veg Manchurian Dry", price: 240, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ysg03ayaf9wzxvpebrle" },
+                    { id: 309, name: "Jeera Rice", price: 180, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/za265jl2eriv3gfgjddw" },
+                    { id: 310, name: "Tandoori Chicken", price: 470, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/dkctjkwj0c9uriujclun" }
+                ] 
+            },
+            { 
+                id: 4, name: "Chutneys", cuisine: "South Indian, Vegetarian", rating: 4.7, image: "https://onlinehyderabad.in/wp-content/uploads/2021/10/Chutneys-1128x484.jpeg", 
+                menu: [
+                    { id: 401, name: "Guntur Idli", price: 120, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/n5v94gltrfwq9wlhsmbb" },
+                    { id: 402, name: "Steam Dosa", price: 150, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/v5vj7f9fd1rtjsoejhpr" },
+                    { id: 403, name: "Babai Hotel Idli", price: 130, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/tbm0mwfcy4v3hsszexds" },
+                    { id: 404, name: "MLA Pesarattu Upma", price: 180, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/y1fpet2w4c0vvexg6ihx" },
+                    { id: 405, name: "Paneer Tikka Dosa", price: 190, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/gzzygybevyerzombtu3p" },
+                    { id: 406, name: "South Indian Thali", price: 300, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/b4xep7npewucxudouhzw" },
+                    { id: 407, name: "Filter Coffee", price: 60, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/zw0fh3wmcnjell80yvpg" },
+                    { id: 408, name: "Badam Milk", price: 90, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/yvltqaf9wxemkoisqwmk" },
+                    { id: 409, name: "Poori with Curry", price: 140, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/cfprsbp8kbi94xqfmrt3" },
+                    { id: 410, name: "Onion Rava Dosa", price: 170, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/rp1n4hwdjxdmwkfwzkdq" }
+                ] 
+            },
+            { 
+                id: 5, name: "Cafe Bahar", cuisine: "Hyderabadi, Irani Cafe", rating: 4.3, image: "https://curlytales.com/wp-content/uploads/2019/05/39063224_1841979559215984_4945179362694529024_o.jpg", 
+                menu: [
+                    { id: 501, name: "Chicken Biryani", price: 300, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ric2zfi8qolimwae9it4" },
+                    { id: 502, name: "Mutton Biryani", price: 390, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/e1a17f8_1420108846100" },
+                    { id: 503, name: "Veg Pulao", price: 250, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/i0a0wp2bfopnrjygxskj" },
+                    { id: 504, name: "Boti Kebab", price: 340, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/wtijac4kbwszshkwy2uc" },
+                    { id: 505, name: "Haleem (Seasonal)", price: 240, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/09c1b757e19335f3b79b9a629da143c7" },
+                    { id: 506, name: "Chicken Masala", price: 290, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/rvl80f3wzay2x05nd2mx" },
+                    { id: 507, name: "Rumali Roti", price: 40, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/s509nntjvwzlcudsajbl" },
+                    { id: 508, name: "Irani Chai", price: 30, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/qhdqys92a5gxk1ut2lau" },
+                    { id: 509, name: "Osmania Biscuit (2 Pcs)", price: 25, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/g7zcpz8kgfhtgcyesqoi" },
+                    { id: 510, name: "Kulfi Falooda", price: 120, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/qjysahp0y8v0ke2y7y0s" }
+                ] 
+            },
+            { 
+                id: 6, name: "Shah Ghouse Cafe", cuisine: "Hyderabadi, Mughlai", rating: 4.5, image: "https://cdn.tasteatlas.com/images/restaurants/19b989c78c604d14884910e2d67beb24.jpg?mw=1300", 
+                menu: [
+                    { id: 601, name: "Mutton Biryani", price: 410, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/f0553181835695b6c89ca442654c8667" },
+                    { id: 602, name: "Chicken Biryani", price: 320, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/w2b4vhc9103mofrj0dd9" },
+                    { id: 603, name: "Paya Soup", price: 200, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/wh92i3l2xnn956yci1xm" },
+                    { id: 604, name: "Haleem (Seasonal)", price: 260, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/a32adea3a7f92021af9f186c3b889659" },
+                    { id: 605, name: "Brain Masala Fry", price: 280, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/nwivaxcgulfbnrpxqvof" },
+                    { id: 606, name: "Chicken Tikka Masala", price: 310, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/yhqkhtfgmk2wg9mneqdh" },
+                    { id: 607, name: "Mutton Rogan Josh", price: 380, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/jxbjrs6fbfphtwprbfyq" },
+                    { id: 608, name: "Zafrani Chai", price: 35, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/g7zcpz8kgfhtgcyesqoi" },
+                    { id: 609, name: "Kaddu ki Kheer", price: 130, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/l3u9e27vftfzxwoqn5s6" },
+                    { id: 610, name: "Sheermal", price: 50, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/gkvwihvj3uob68s5jy3h" }
+                ] 
+            },
+            { 
+                id: 7, name: "Pista House", cuisine: "Hyderabadi, Bakery", rating: 4.8, image: "https://cdn.venuelook.com/uploads/space_34730/1675250301_595x400.png", 
+                menu: [
+                    { id: 701, name: "World Famous Mutton Haleem", price: 270, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/2c68c9a3a16706de0572e8f5223c65c9" },
+                    { id: 702, name: "Chicken Haleem (Seasonal)", price: 240, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/09c1b757e19335f3b79b9a629da143c7" },
+                    { id: 703, name: "Mutton Biryani", price: 400, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/wjk62tuo99nui3bvynsb" },
+                    { id: 704, name: "Zafrani Chicken Biryani", price: 340, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/w2b4vhc9103mofrj0dd9" },
+                    { id: 705, name: "Karachi Biscuits (250g)", price: 200, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/vaya1bwa92gaf4zwjpr4" },
+                    { id: 706, name: "Fruit Biscuits (250g)", price: 180, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/b42b36d0a7f516a57529f7afb162f183" },
+                    { id: 707, name: "Chicken Puff", price: 60, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/wm1w0nsjvfzfz3fbp1hh" },
+                    { id: 708, name: "Veg Puff", price: 45, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/c4e40263ec4d58850684f507b1a13e2b" },
+                    { id: 709, name: "Black Forest Pastry", price: 90, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/b7b301b135b5a2858b22a1ce01314b9c" },
+                    { id: 710, name: "Irani Chai with Malai", price: 50, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/g7zcpz8kgfhtgcyesqoi" }
+                ] 
+            },
+            { 
+                id: 8, name: "Minerva Coffee Shop", cuisine: "South Indian, Vegetarian", rating: 4.4, image: "https://image.wedmegood.com/resized/1000X/uploads/member/766095/1570615602_Screenshot_from_2019_10_09_15_31_13.png", 
+                menu: [
+                    { id: 801, name: "Masala Dosa", price: 140, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/qu0pdkqxgdqdqtstgq5q" },
+                    { id: 802, name: "Rava Dosa", price: 160, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/l2yqcoifmb2rkd9n0cof" },
+                    { id: 803, name: "Idli-Vada Combo", price: 120, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/l6qg0yqefcutscsmehm1" },
+                    { id: 804, name: "Poori with Aloo Korma", price: 150, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ia2z6kk2faleq7jancff" },
+                    { id: 805, name: "Button Idli in Sambar", price: 110, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/f0553181835695b6c89ca442654c8667" },
+                    { id: 806, name: "Vegetarian Thali", price: 280, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/w18imzuh4xqw3ywz3jfl" },
+                    { id: 807, name: "Uthappam Platter", price: 200, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/jxbjrs6fbfphtwprbfyq" },
+                    { id: 808, name: "Curd Rice", price: 130, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/tltczs3goaoxtoqv5pko" },
+                    { id: 809, name: "Badam Halwa", price: 140, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/apvj6a89vpa2xfmjjhkn" },
+                    { id: 810, name: "Strong Filter Coffee", price: 70, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/zw0fh3wmcnjell80yvpg" }
+                ] 
+            },
+            { 
+                id: 9, name: "Ohri's Jiva Imperia", cuisine: "North Indian, Buffet", rating: 4.3, image: "https://tse1.mm.bing.net/th/id/OIP.HBw7vmhjkR3bxcwr4Bi4egAAAA?rs=1&pid=ImgDetMain&o=7&rm=3", 
+                menu: [
+                    { id: 901, name: "Vegetarian Lunch Buffet", price: 750, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/jsh15edb34vtfqxhsxiw" },
+                    { id: 902, name: "Vegetarian Dinner Buffet", price: 850, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/jxkbnj2z5yl3b3p34bbx" },
+                    { id: 903, name: "Paneer Tikka Achari", price: 320, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/sgkvq82whue951kpq6nb" },
+                    { id: 904, name: "Dahi ke Kebab", price: 300, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/n5k2ncehnb2ef6f9e5o7" },
+                    { id: 905, name: "Dal Makhani", price: 280, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/mmno2fagxndsto4ssqcv" },
+                    { id: 906, name: "Malai Kofta", price: 290, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/ubqmy22iodb1o1a7fls9" },
+                    { id: 907, name: "Laccha Paratha", price: 70, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/s509nntjvwzlcudsajbl" },
+                    { id: 908, name: "Veg Pulao", price: 220, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/i0a0wp2bfopnrjygxskj" },
+                    { id: 909, name: "Assorted Ice Cream", price: 150, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/qjysahp0y8v0ke2y7y0s" },
+                    { id: 910, name: "Angoori Gulab Jamun", price: 160, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/o75w3ige7vvsl8xvu2ga" }
+                ] 
+            },
+            { 
+                id: 10, name: "Karachi Bakery", cuisine: "Bakery, Desserts", rating: 4.9, image: "https://media-cdn.tripadvisor.com/media/photo-s/11/dc/88/64/outlet-from-outside.jpg", 
+                menu: [
+                    { id: 1001, name: "Fruit Biscuits (400g)", price: 220, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/zggqzdxq0y5fzrfok33m" },
+                    { id: 1002, name: "Osmania Biscuits (400g)", price: 180, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/o12s2i9pxo4hbfmridgt" },
+                    { id: 1003, name: "Cashew Cookies (400g)", price: 250, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/pxqprl1dcpxikwne6ag5" },
+                    { id: 1004, name: "Plum Cake (500g)", price: 400, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/xmdpcb2adeclonecaq47" },
+                    { id: 1005, name: "Dil Kush", price: 70, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/b7b301b135b5a2858b22a1ce01314b9c" },
+                    { id: 1006, "name": "Pineapple Pastry", "price": 95, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/c4e40263ec4d58850684f507b1a13e2b" },
+                    { id: 1007, name: "Chicken Tikka Puff", price: 80, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/wm1w0nsjvfzfz3fbp1hh" },
+                    { id: 1008, name: "Macarons (Box of 5)", price: 300, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/b42b36d0a7f516a57529f7afb162f183" },
+                    { id: 1009, name: "Badam Milk Bottle", price: 90, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/yvltqaf9wxemkoisqwmk" },
+                    { id: 1010, name: "Special Lassi", price: 110, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_1024/g7zcpz8kgfhtgcyesqoi" }
+                ] 
+            }
+        ];
+
+        let cart = [];
+
+        // --- DOM ELEMENTS ---
+        const restaurantList = document.getElementById('restaurant-list');
+        const cartButton = document.getElementById('cart-button');
+        const cartModal = document.getElementById('cart-modal');
+        const closeCartModal = document.getElementById('close-cart-modal');
+        const menuModal = document.getElementById('menu-modal');
+        const closeMenuModal = document.getElementById('close-menu-modal');
+        const searchInput = document.getElementById('search-input');
+        const searchButton = document.getElementById('search-button');
+
+        // --- RENDER FUNCTIONS ---
+        function renderRestaurants(restaurantsToRender = restaurants) {
+            restaurantList.innerHTML = '';
+
+            if (restaurantsToRender.length === 0) {
+                restaurantList.innerHTML = `<p class="text-center text-gray-500 col-span-full">No restaurants found matching your search.</p>`;
+                return;
+            }
+
+            restaurantsToRender.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-md overflow-hidden restaurant-card cursor-pointer';
+                card.innerHTML = `
+                    <img src="${r.image}" alt="${r.name}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold">${r.name}</h3>
+                        <p class="text-gray-600">${r.cuisine}</p>
+                        <div class="mt-2 flex items-center">
+                            <span class="bg-green-500 text-white text-sm font-semibold px-2 py-1 rounded">${r.rating} <i class="fas fa-star text-xs"></i></span>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openMenuModal(r.id));
+                restaurantList.appendChild(card);
+            });
+        }
+        
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyCartMessage.style.display = 'block';
+            } else {
+                emptyCartMessage.style.display = 'none';
+                cart.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'flex justify-between items-center';
+                    itemEl.innerHTML = `
+                        <div>
+                            <p class="font-semibold">${item.name}</p>
+                            <p class="text-sm text-gray-500">₹${item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button class="quantity-change bg-gray-200 rounded-full w-6 h-6" data-id="${item.id}" data-change="-1">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-change bg-gray-200 rounded-full w-6 h-6" data-id="${item.id}" data-change="1">+</button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemEl);
+                });
+            }
+
+            updateCartSummary();
+        }
+        
+        function updateCartSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const deliveryFee = subtotal > 0 ? 20.00 : 0; // Simple delivery fee logic
+            const taxes = subtotal * 0.05; // 5% tax
+            const total = subtotal + deliveryFee + taxes;
+
+            document.getElementById('cart-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('cart-delivery').textContent = `₹${deliveryFee.toFixed(2)}`;
+            document.getElementById('cart-taxes').textContent = `₹${taxes.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            document.getElementById('place-order-btn').disabled = cart.length === 0;
+        }
+
+        // --- MODAL HANDLING ---
+        function openMenuModal(restaurantId) {
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            document.getElementById('menu-restaurant-name').textContent = restaurant.name;
+            const menuItemsContainer = document.getElementById('menu-items');
+            menuItemsContainer.innerHTML = '';
+            restaurant.menu.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'flex items-center p-4 border-b hover:bg-gray-50';
+                menuItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-md mr-4">
+                    <div class="flex-grow">
+                        <h4 class="font-semibold">${item.name}</h4>
+                        <p class="text-gray-600">₹${item.price.toFixed(2)}</p>
+                    </div>
+                    <button class="add-to-cart-btn bg-red-100 text-red-700 font-semibold px-4 py-2 rounded-lg hover:bg-red-200 transition" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">ADD</button>
+                `;
+                menuItemsContainer.appendChild(menuItem);
+            });
+            menuModal.classList.remove('opacity-0', 'pointer-events-none');
+            menuModal.classList.add('modal-active');
+        }
+
+        closeMenuModal.addEventListener('click', () => {
+            menuModal.classList.add('opacity-0', 'pointer-events-none');
+            menuModal.classList.remove('modal-active');
+        });
+
+        cartButton.addEventListener('click', () => {
+            cartModal.classList.remove('opacity-0', 'pointer-events-none');
+            cartModal.classList.add('modal-active');
+            renderCart();
+        });
+
+        closeCartModal.addEventListener('click', () => {
+            cartModal.classList.add('opacity-0', 'pointer-events-none');
+            cartModal.classList.remove('modal-active');
+        });
+
+        // --- CART LOGIC ---
+        function addToCart(id, name, price) {
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            updateCartSummary();
+        }
+        
+        function changeQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if(item) {
+                item.quantity += change;
+                if(item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+            }
+            renderCart();
+        }
+
+        document.getElementById('menu-items').addEventListener('click', e => {
+            if (e.target.classList.contains('add-to-cart-btn')) {
+                const { id, name, price } = e.target.dataset;
+                addToCart(parseInt(id), name, parseFloat(price));
+                // Show a quick confirmation
+                e.target.textContent = 'ADDED!';
+                setTimeout(() => { e.target.textContent = 'ADD'; }, 1000);
+            }
+        });
+        
+        document.getElementById('cart-items').addEventListener('click', e => {
+            if(e.target.classList.contains('quantity-change')) {
+                const {id, change} = e.target.dataset;
+                changeQuantity(parseInt(id), parseInt(change));
+            }
+        });
+
+        // --- CHECKOUT LOGIC ---
+        const paymentOptions = document.querySelectorAll('.payment-option');
+        const paymentForms = document.getElementById('payment-forms');
+
+        paymentOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                paymentOptions.forEach(opt => opt.classList.remove('payment-option-selected'));
+                option.classList.add('payment-option-selected');
+
+                Array.from(paymentForms.children).forEach(form => form.classList.add('hidden'));
+                const formId = `${option.dataset.method}-form`;
+                document.getElementById(formId).classList.remove('hidden');
+            });
+        });
+        
+        // Default payment selection
+        document.querySelector('.payment-option[data-method="card"]').click();
+
+        const deliveryOptions = document.querySelectorAll('.delivery-option');
+        deliveryOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                deliveryOptions.forEach(opt => opt.classList.remove('delivery-option-selected'));
+                option.classList.add('delivery-option-selected');
+            });
+        });
+
+        document.getElementById('place-order-btn').addEventListener('click', () => {
+            if(cart.length === 0) return;
+            
+            cartModal.classList.add('opacity-0', 'pointer-events-none');
+            cartModal.classList.remove('modal-active');
+            
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', 'translate-y-5');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-5');
+            }, 3000);
+            
+            // Reset cart
+            cart = [];
+            updateCartSummary();
+            renderCart();
+        });
+
+        // --- AUTH LOGIC ---
+        const authModal = document.getElementById('auth-modal');
+        const closeAuthModal = document.getElementById('close-auth-modal');
+        const authContainer = document.getElementById('auth-container');
+        const authTitle = document.getElementById('auth-title');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const showSignup = document.getElementById('show-signup');
+        const showLogin = document.getElementById('show-login');
+        const signupError = document.getElementById('signup-error');
+
+        let isLoggedIn = false;
+        let username = '';
+
+        function updateHeader() {
+            if (isLoggedIn) {
+                authContainer.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <span class="font-semibold text-gray-700">Welcome, ${username}!</span>
+                        <button id="logout-btn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-gray-300 transition duration-300 text-sm">Logout</button>
+                    </div>
+                `;
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    isLoggedIn = false;
+                    username = '';
+                    updateHeader();
+                });
+            } else {
+                authContainer.innerHTML = `
+                    <button id="login-btn" class="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition duration-300">Login</button>
+                `;
+                document.getElementById('login-btn').addEventListener('click', openAuthModal);
+            }
+        }
+
+        function openAuthModal() {
+            authModal.classList.remove('opacity-0', 'pointer-events-none');
+            authModal.classList.add('modal-active');
+        }
+
+        function closeAuthModalFunc() {
+            authModal.classList.add('opacity-0', 'pointer-events-none');
+            authModal.classList.remove('modal-active');
+        }
+        
+        closeAuthModal.addEventListener('click', closeAuthModalFunc);
+
+        showSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.classList.add('hidden');
+            signupForm.classList.remove('hidden');
+            authTitle.textContent = 'Create Account';
+            signupError.classList.add('hidden');
+        });
+
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            signupForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            authTitle.textContent = 'Login';
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            isLoggedIn = true;
+            username = document.getElementById('login-email').value.split('@')[0];
+            updateHeader();
+            closeAuthModalFunc();
+            loginForm.reset();
+        });
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            signupError.classList.add('hidden');
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                signupError.textContent = 'Passwords do not match.';
+                signupError.classList.remove('hidden');
+                return;
+            }
+
+            isLoggedIn = true;
+            username = document.getElementById('signup-email').value.split('@')[0];
+            updateHeader();
+            closeAuthModalFunc();
+            signupForm.reset();
+        });
+
+        // --- SEARCH LOGIC ---
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            const filteredRestaurants = restaurants.filter(r => 
+                r.name.toLowerCase().includes(query) ||
+                r.cuisine.toLowerCase().includes(query) ||
+                r.menu.some(item => item.name.toLowerCase().includes(query))
+            );
+            renderRestaurants(filteredRestaurants);
+        }
+
+        searchButton.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') {
+                handleSearch();
+            }
+        });
+
+
+        // --- INITIALIZATION ---
+        updateHeader();
+        renderRestaurants();
+    });
+    </script>
+</body>
+</html>
